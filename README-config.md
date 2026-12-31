@@ -9,6 +9,7 @@ This guide covers Supabase setup and common marketplace queries, campus/public l
    1. `supabase/migrations/202612290001_marketplace.sql`
    2. `supabase/migrations/202612290002_listing_images.sql`
    3. `supabase/migrations/202612300001_seller_sales_and_public_listings.sql`
+   4. `supabase/migrations/202612310001_disable_unverified_sales_count.sql`
 3. Copy `.env.example` to `.env.local`.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project URL and anon/publishable key. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the API process as well.
 5. Restart the web and API development processes.
@@ -19,12 +20,12 @@ The browser key is public by design and is safe only with the supplied Row Level
 
 ### Tables and safeguards
 
-- `profiles`: public seller name, photo, campus and `sold_listing_count`.
+- `profiles`: public seller name, photo, campus and `sold_listing_count`. The count remains zero until a trusted transaction flow can verify sales.
 - `seller_payout_methods`: private seller MTN payout number. Listing creation is blocked unless the signed-in seller has a payout method.
 - `listings`: products, seller-provided new-market reference, campus (nullable for public listings), meetup and `available`/`sold` status.
 - `favorites`: private user-to-listing saved-item relationships.
 - `listing-images` Storage bucket: public listing photos; writes/deletes are restricted by the owner folder.
-- `refresh_sold_listing_count()` trigger: maintains each seller's count when listings are created, updated, or deleted. The count is displayed publicly and is used by the recommendation sort. Profile update grants intentionally do not let users set this count themselves.
+- Listing status is seller-reported inventory status, not proof of a completed transaction. It does not update `sold_listing_count`; profile update grants also prevent users from setting the count directly.
 
 RLS policies are part of the security boundary. Do not disable RLS to make a query work; fix the policy/grant or query instead.
 
@@ -44,7 +45,7 @@ order by created_at desc
 limit 50;
 ```
 
-### See sellers ranked by marked-sold listing count
+### Inspect seller completed-sale counts
 
 ```sql
 select id, display_name, campus_id, sold_listing_count
@@ -53,7 +54,7 @@ order by sold_listing_count desc, created_at desc
 limit 50;
 ```
 
-The frontend uses this count for the **Recommended** order, with newest listing first when counts tie. Only available listings are shown in the marketplace. A sale count means listings a seller marked sold; it is not independent proof of a completed transaction.
+The count is currently zero because the app has no trusted transaction-verification flow. The frontend uses it for the **Recommended** order, with newest listing first when counts tie. Only available listings are shown in the marketplace.
 
 ### Find a user's listings
 
@@ -68,7 +69,7 @@ Replace `AUTH_USER_UUID` with the user's Supabase Auth UUID. `campus_id is null`
 
 ### Mark one of your listings sold (admin-only SQL example)
 
-In the app, the owner uses **Mark as sold** on their available item. The app sends a signed-in Supabase update scoped to both listing ID and seller ID; RLS verifies ownership and the trigger updates the recommendation count. For admin-only manual correction:
+In the app, the owner uses **Mark as sold** on their available item. The app sends a signed-in Supabase update scoped to both listing ID and seller ID; RLS verifies ownership. This changes inventory status only and does not change the completed-sale count. For admin-only manual correction:
 
 ```sql
 update public.listings
