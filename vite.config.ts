@@ -6,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    // The Vercel Supabase integration provides NEXT_PUBLIC_SUPABASE_* (public URL + anon key), not VITE_*.
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_SUPABASE_'],
     plugins: [
       react(),
       tailwindcss(),
@@ -58,6 +60,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: ['.v0.build'],
       proxy: {
         '/api': 'http://127.0.0.1:3001',
       },
