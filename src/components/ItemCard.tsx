@@ -3,9 +3,6 @@ import {
   Star,
   MapPin,
   MessageSquare,
-  Sparkles,
-  ArrowRight,
-  Clock,
   Heart,
 } from 'lucide-react';
 import { MarketplaceItem } from '../types';
@@ -16,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 interface ItemCardProps {
   item: MarketplaceItem;
   onSelectItem: (item: MarketplaceItem) => void;
-  onPayMomo: (item: MarketplaceItem) => void;
+  onChat: (item: MarketplaceItem) => void;
   onViewSeller: (sellerId: string) => void;
   onRequireAuth: () => void;
 }
@@ -24,7 +21,7 @@ interface ItemCardProps {
 export const ItemCard: React.FC<ItemCardProps> = ({
   item,
   onSelectItem,
-  onPayMomo,
+  onChat,
   onViewSeller,
   onRequireAuth,
 }) => {
@@ -72,12 +69,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
 
         {/* Status indicator */}
         <div className="absolute top-2.5 right-2.5">
-          {item.status === 'in_escrow' ? (
-            <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow-md animate-pulse">
-              <Clock className="w-3 h-3" />
-              Reserved
-            </span>
-          ) : item.status === 'completed' ? (
+          {item.status === 'completed' ? (
             <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-bold border border-slate-700">
               Sold Out
             </span>
@@ -192,12 +184,13 @@ export const ItemCard: React.FC<ItemCardProps> = ({
           <div className="mt-3.5 grid grid-cols-2 gap-2">
             <button
               type="button"
-              disabled
-              title="Buyer-seller messaging is not connected yet"
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-600 bg-slate-700/70 px-2 py-2 text-[10px] font-semibold text-slate-300 disabled:cursor-not-allowed"
+              onClick={() => onChat(item)}
+              disabled={isMyListing || item.status !== 'available'}
+              title={!currentUser ? 'Sign in to chat with the seller' : undefined}
+              className={`flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-2 py-2 text-[10px] font-semibold text-amber-300 disabled:cursor-not-allowed disabled:border-slate-600 disabled:bg-slate-700/70 disabled:text-slate-400 ${isMyListing ? '' : 'col-span-2'}`}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-              <span>Chat unavailable</span>
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>{isMyListing ? 'Your listing' : item.status !== 'available' ? 'Sold' : 'Chat with seller'}</span>
             </button>
 
             {isMyListing && item.status === 'available' ? (
@@ -218,26 +211,6 @@ export const ItemCard: React.FC<ItemCardProps> = ({
                 className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2 py-2 text-[10px] font-bold text-emerald-300 disabled:cursor-wait disabled:opacity-60"
               >
                 {isMarkingSold ? 'Updating…' : 'Mark as sold'}
-              </button>
-            ) : item.status === 'available' ? (
-              <button
-                onClick={() => onPayMomo(item)}
-                disabled={isMyListing}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold transition active:scale-95 cursor-pointer ${
-                  isMyListing
-                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-                    : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md shadow-amber-400/20'
-                }`}
-              >
-                <span className="text-[11px]">Payment info</span>
-                <ArrowRight className="w-3 h-3 stroke-[2.5]" />
-              </button>
-            ) : item.status === 'in_escrow' ? (
-              <button
-                onClick={() => onSelectItem(item)}
-                className="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold cursor-pointer"
-              >
-                <span>View Escrow</span>
               </button>
             ) : (
               <button

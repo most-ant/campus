@@ -16,7 +16,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'CampusTrade Rwanda',
           short_name: 'CampusTrade',
-          description: 'University marketplace & MTN MoMo Escrow for Rwandan students to trade textbooks, tools & study gear.',
+          description: 'University marketplace for Rwandan students to browse listings and chat with product owners.',
           theme_color: '#002B49',
           background_color: '#002B49',
           display: 'standalone',

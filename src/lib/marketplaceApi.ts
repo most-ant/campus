@@ -14,7 +14,6 @@ const toPublicUser = (profile: ProfileRow): User => ({
   campusId: profile.campus_id,
   major: profile.major,
   yearOfStudy: profile.year_of_study,
-  momoNumber: '',
   isStudentVerified: profile.is_student_verified,
   reputation: {
     averageRating: 0,
@@ -46,7 +45,6 @@ const toMarketplaceItem = (row: ListingWithSeller): MarketplaceItem => ({
     campusId: row.campus_id || 'ur-cst',
     major: 'Student',
     yearOfStudy: 'Not specified',
-    momoNumber: '',
     isStudentVerified: false,
     reputation: {
       averageRating: 0,

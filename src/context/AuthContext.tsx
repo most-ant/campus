@@ -6,13 +6,6 @@ import { supabase, supabaseConfigError } from '../lib/supabase';
 
 type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 
-export const normalizeMtnNumber = (number: string) => number.replace(/[\s-]/g, '');
-
-export const isValidMtnNumber = (number: string) => {
-  const normalized = normalizeMtnNumber(number);
-  return /^(?:\+?250)?(78|79)\d{7}$/.test(normalized) || /^0(78|79)\d{7}$/.test(normalized);
-};
-
 interface AuthContextType {
   currentUser: User | null;
   cloudMode: boolean;
@@ -29,8 +22,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const makeCloudUser = (
   authUser: SupabaseUser,
-  profile: ProfileRow,
-  momoNumber: string
+  profile: ProfileRow
 ): User => ({
   id: authUser.id,
   name: profile.display_name,
@@ -39,7 +31,6 @@ const makeCloudUser = (
   campusId: profile.campus_id,
   major: profile.major,
   yearOfStudy: profile.year_of_study,
-  momoNumber,
   isStudentVerified: profile.is_student_verified,
   reputation: {
     averageRating: 0,
@@ -130,14 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           profile = created.data;
         }
 
-        const payout = await client
-          .from('seller_payout_methods')
-          .select('momo_number')
-          .eq('user_id', cloudAuthUser.id)
-          .maybeSingle();
-        if (payout.error) throw payout.error;
-
-        if (active) setCloudProfile(makeCloudUser(cloudAuthUser, profile, payout.data?.momo_number || ''));
+        if (active) setCloudProfile(makeCloudUser(cloudAuthUser, profile));
       } catch (error) {
         if (active) {
           setCloudProfile(null);
@@ -197,31 +181,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (error) throw error;
       }
 
-      if (updates.momoNumber !== undefined) {
-        if (updates.momoNumber.trim()) {
-          const { error } = await supabase
-            .from('seller_payout_methods')
-            .upsert({
-              user_id: currentUser.id,
-              momo_number: normalizeMtnNumber(updates.momoNumber),
-            });
-          if (error) throw error;
-        } else {
-          const { error } = await supabase
-            .from('seller_payout_methods')
-            .delete()
-            .eq('user_id', currentUser.id);
-          if (error) throw error;
-        }
-      }
-
       setCloudProfile((profile) => profile
         ? {
             ...profile,
             ...updates,
-            momoNumber: updates.momoNumber === undefined
-              ? profile.momoNumber
-              : normalizeMtnNumber(updates.momoNumber),
           }
         : profile);
       return;

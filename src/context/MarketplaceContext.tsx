@@ -5,7 +5,7 @@ import {
   ItemCondition,
   CampusId,
 } from '../types';
-import { isValidMtnNumber, useAuth } from './AuthContext';
+import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import {
   createPublicListing,
@@ -15,13 +15,6 @@ import {
   markPublicListingSold,
   saveFavorite,
 } from '../lib/marketplaceApi';
-
-export interface FeeBreakdown {
-  itemPriceRwf: number;
-  platformFeeRwf: number; // 5%
-  sellerPayoutRwf: number; // 95%
-  feePercentage: number;
-}
 
 interface MarketplaceContextType {
   items: MarketplaceItem[];
@@ -50,9 +43,6 @@ interface MarketplaceContextType {
   isLoading: boolean;
   dataError: string | null;
   clearDataError: () => void;
-
-  // Fee calculation
-  calculateFee: (priceRwf: number) => FeeBreakdown;
 
 }
 
@@ -124,26 +114,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 150000]);
   const [sortBy, setSortBy] = useState<'recommended' | 'price_low' | 'price_high' | 'newest'>('recommended');
 
-  // Illustrative fee calculation
-  const calculateFee = (priceRwf: number): FeeBreakdown => {
-    const platformFeeRwf = Math.round(priceRwf * 0.05);
-    const sellerPayoutRwf = priceRwf - platformFeeRwf;
-    return {
-      itemPriceRwf: priceRwf,
-      platformFeeRwf,
-      sellerPayoutRwf,
-      feePercentage: 5,
-    };
-  };
-
   // Add Item
   const addItem = async (
     itemData: Omit<MarketplaceItem, 'id' | 'createdAt' | 'status' | 'seller' | 'images'> & { images: File[] }
   ) => {
     if (!currentUser) throw new Error('Sign in before creating a listing.');
-    if (!isValidMtnNumber(currentUser.momoNumber)) {
-      throw new Error('Add a valid MTN Rwanda payout number to your profile before listing.');
-    }
     if (itemData.originalRetailRwf <= 0 || itemData.priceRwf >= itemData.originalRetailRwf) {
       throw new Error('Selling price must be lower than the typical new-market price.');
     }
@@ -288,7 +263,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         likedItemIds,
         toggleFavorite,
         markItemSold,
-        calculateFee,
       }}
     >
       {children}

@@ -1,6 +1,6 @@
 {
-  "name": "CampusTrade Rwanda - Student Marketplace & MTN MoMo Escrow",
-  "description": "Peer-to-peer campus marketplace for Rwandan university students to buy and sell textbooks, electronics, and lab tools with verified ratings and MTN Rwanda Mobile Money secure escrow.",
+  "name": "CampusTrade Rwanda - Student Marketplace",
+  "description": "Peer-to-peer campus marketplace for Rwandan university students to browse prices and chat with owners about textbooks, electronics, and lab tools. Payments are arranged directly between users.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

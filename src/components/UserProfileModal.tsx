@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Edit2,
-} from 'lucide-react';
-import { isValidMtnNumber, useAuth } from '../context/AuthContext';
+import { X, Edit2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CAMPUSES } from '../data/campuses';
 
@@ -11,11 +8,8 @@ export const UserProfileModal: React.FC<{ onClose: () => void }> = ({ onClose })
   const { currentUser, updateProfile } = useAuth();
   const { items } = useMarketplace();
 
-  const [momoEdit, setMomoEdit] = useState(currentUser?.momoNumber || '');
   const [majorEdit, setMajorEdit] = useState(currentUser?.major || '');
-  const [isEditing, setIsEditing] = useState(
-    () => !isValidMtnNumber(currentUser?.momoNumber || '')
-  );
+  const [isEditing, setIsEditing] = useState(false);
   const [profileLinkMessage, setProfileLinkMessage] = useState('');
   const [profileError, setProfileError] = useState('');
 
@@ -25,14 +19,9 @@ export const UserProfileModal: React.FC<{ onClose: () => void }> = ({ onClose })
   const myItems = items.filter((i) => i.sellerId === currentUser.id);
 
   const handleSaveProfile = async () => {
-    if (momoEdit.trim() && !isValidMtnNumber(momoEdit)) {
-      setProfileError('Enter a valid MTN Rwanda number (078/079 or +250 78/79).');
-      return;
-    }
     setProfileError('');
     try {
       await updateProfile({
-        momoNumber: momoEdit.trim(),
         major: majorEdit,
       });
       setIsEditing(false);
@@ -102,14 +91,11 @@ export const UserProfileModal: React.FC<{ onClose: () => void }> = ({ onClose })
             </button>
           </div>
 
-          {/* MTN Mobile Money Payout Settings */}
+          {/* Profile details */}
           <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#FFCC00] text-[#002B49] font-black text-[10px] flex items-center justify-center">
-                  MoMo
-                </div>
-                <h4 className="text-xs font-bold text-white">MTN Rwanda MoMo Payout Wallet</h4>
+                <h4 className="text-xs font-bold text-white">Profile details</h4>
               </div>
               <button
                 onClick={() => setIsEditing(!isEditing)}
@@ -119,31 +105,8 @@ export const UserProfileModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 <span>{isEditing ? 'Cancel' : 'Edit'}</span>
               </button>
             </div>
-            {!isValidMtnNumber(currentUser.momoNumber) && !isEditing && (
-              <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 flex items-center justify-between gap-3">
-                <p className="text-[11px] text-amber-200">Add a valid MTN payout number before creating a listing.</p>
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="shrink-0 text-xs font-bold text-amber-300 underline"
-                >
-                  Add number
-                </button>
-              </div>
-            )}
-
             {isEditing ? (
               <div className="space-y-3 pt-2">
-                <div>
-                  <label className="text-[11px] text-slate-400 block mb-1">MTN Rwanda payout number (required to list)</label>
-                  <input
-                    type="tel"
-                    value={momoEdit}
-                    onChange={(e) => setMomoEdit(e.target.value)}
-                    placeholder="+250 78x xxx xxx"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white"
-                  />
-                </div>
                 <div>
                   <label className="text-[11px] text-slate-400 block mb-1">Degree / Course</label>
                   <input
@@ -162,16 +125,8 @@ export const UserProfileModal: React.FC<{ onClose: () => void }> = ({ onClose })
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between text-xs pt-1">
-                <span className="text-slate-400">Payout number:</span>
-                <span className={`font-mono font-bold ${isValidMtnNumber(currentUser.momoNumber) ? 'text-amber-400' : 'text-rose-400'}`}>
-                  {isValidMtnNumber(currentUser.momoNumber) ? currentUser.momoNumber : 'Not set — required to list'}
-                </span>
-              </div>
+              <p className="pt-1 text-xs text-slate-400">{currentUser.major}</p>
             )}
-            <p className="text-[10px] leading-relaxed text-slate-400">
-              This number is private and stored only for seller payout setup. It does not process payments.
-            </p>
           </div>
 
           {/* Listings count snapshot */}

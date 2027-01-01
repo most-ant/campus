@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { AuthProvider, isValidMtnNumber, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { MarketplaceProvider, useMarketplace } from './context/MarketplaceContext';
 import { Navbar } from './components/Navbar';
 import { BottomNav } from './components/BottomNav';
 import { CampusFilterBar } from './components/CampusFilterBar';
 import { ItemCard } from './components/ItemCard';
 import { ItemDetailModal } from './components/ItemDetailModal';
-import { MomoPaymentModal } from './components/MomoPaymentModal';
 import { CreateListingModal } from './components/CreateListingModal';
 import { SellerProfileModal } from './components/SellerProfileModal';
-import { FeeBreakdownModal } from './components/FeeBreakdownModal';
 import { PriceFilterModal } from './components/PriceFilterModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { GoogleSignInModal } from './components/GoogleSignInModal';
+import { ChatModal } from './components/ChatModal';
+import { ChatInboxModal } from './components/ChatInboxModal';
+import { MarketplaceConversationSummary } from './lib/chatApi';
 import { MarketplaceItem } from './types';
 import {
   Sparkles,
@@ -41,9 +42,9 @@ const MarketplaceContent: React.FC = () => {
 
   // Modal States
   const [selectedItem, setSelectedItem] = useState<MarketplaceItem | null>(null);
-  const [payingItem, setPayingItem] = useState<MarketplaceItem | null>(null);
+  const [chattingConversation, setChattingConversation] = useState<MarketplaceConversationSummary | null>(null);
+  const [isChatInboxOpen, setIsChatInboxOpen] = useState(false);
   const [isCreateListingOpen, setIsCreateListingOpen] = useState(false);
-  const [isFeeBreakdownOpen, setIsFeeBreakdownOpen] = useState(false);
   const [isPriceFilterOpen, setIsPriceFilterOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -69,11 +70,21 @@ const MarketplaceContent: React.FC = () => {
       setIsAuthOpen(true);
       return;
     }
-    if (!isValidMtnNumber(currentUser?.momoNumber || '')) {
-      setIsProfileOpen(true);
+    setIsCreateListingOpen(true);
+  };
+
+  const handleChatWithSeller = (item: MarketplaceItem) => {
+    if (!currentUser) {
+      setIsAuthOpen(true);
       return;
     }
-    setIsCreateListingOpen(true);
+    if (item.sellerId === currentUser.id) return;
+    setChattingConversation({
+      listingId: item.id,
+      listingTitle: item.title,
+      listingPriceRwf: item.priceRwf,
+      otherUserName: item.seller.name,
+    });
   };
 
   const handleOpenProfile = () => {
@@ -107,9 +118,12 @@ const MarketplaceContent: React.FC = () => {
       {/* Main Top Navigation */}
       <Navbar
         onOpenCreateListing={handleOpenCreateListing}
-        onOpenFeeBreakdown={() => setIsFeeBreakdownOpen(true)}
         onOpenProfile={handleOpenProfile}
         onOpenSaved={handleOpenSaved}
+        onOpenChats={() => {
+          if (currentUser) setIsChatInboxOpen(true);
+          else setIsAuthOpen(true);
+        }}
         isLightMode={isLightMode}
         onToggleTheme={() => setIsLightMode((value) => !value)}
         onOpenAuth={() => setIsAuthOpen(true)}
@@ -152,7 +166,7 @@ const MarketplaceContent: React.FC = () => {
           </div>
         )}
 
-        {/* Hero Banner: Student Marketplace & MTN MoMo Escrow */}
+        {/* Student marketplace */}
         <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#002B49] via-slate-900 to-slate-950 border border-slate-800 p-6 sm:p-8 shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -169,19 +183,19 @@ const MarketplaceContent: React.FC = () => {
               </h1>
 
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Compare student listings against seller-provided new-market prices, browse by campus, and arrange an in-person inspection. Payments and escrow are not connected yet.
+                Compare student listings against seller-provided new-market prices, browse by campus, and chat with product owners to arrange a safe meetup. Payments are arranged directly between buyers and sellers; CampusTrade does not process them.
               </p>
 
               {/* Trust Pills */}
               <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] text-slate-300">
                 <span className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700">
-                  <div className="w-2 h-2 rounded-full bg-[#FFCC00] animate-pulse" />
-                  <strong className="text-amber-300">MoMo checkout not active</strong>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
+                  <strong className="text-amber-300">Chat directly with sellers</strong>
                 </span>
 
                 <span className="flex items-center gap-1.5 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700">
                   <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Seller-provided prices; inspect items before buying</span>
+                  <span>Prices are shown; no payments handled here</span>
                 </span>
               </div>
             </div>
@@ -261,7 +275,7 @@ const MarketplaceContent: React.FC = () => {
                 key={item.id}
                 item={item}
                 onSelectItem={(item) => setSelectedItem(item)}
-                onPayMomo={(item) => setPayingItem(item)}
+                onChat={(item) => handleChatWithSeller(item)}
                 onViewSeller={(sellerId) => setViewingSellerId(sellerId)}
                 onRequireAuth={() => setIsAuthOpen(true)}
               />
@@ -284,10 +298,11 @@ const MarketplaceContent: React.FC = () => {
         <ItemDetailModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
-          onPayMomo={(item) => {
+          onChat={(item) => {
             setSelectedItem(null);
-            setPayingItem(item);
+            handleChatWithSeller(item);
           }}
+          onRequireAuth={() => setIsAuthOpen(true)}
           onViewSeller={(sellerId) => {
             setSelectedItem(null);
             setViewingSellerId(sellerId);
@@ -295,11 +310,19 @@ const MarketplaceContent: React.FC = () => {
         />
       )}
 
-      {/* MTN Rwanda Mobile Money Payment Modal */}
-      {payingItem && (
-        <MomoPaymentModal
-          item={payingItem}
-          onClose={() => setPayingItem(null)}
+      {isChatInboxOpen && (
+        <ChatInboxModal
+          onClose={() => setIsChatInboxOpen(false)}
+          onOpenConversation={(conversation) => {
+            setIsChatInboxOpen(false);
+            setChattingConversation(conversation);
+          }}
+        />
+      )}
+      {chattingConversation && (
+        <ChatModal
+          conversation={chattingConversation}
+          onClose={() => setChattingConversation(null)}
         />
       )}
 
@@ -323,11 +346,6 @@ const MarketplaceContent: React.FC = () => {
             setSelectedItem(item);
           }}
         />
-      )}
-
-      {/* 5% Fee Breakdown Modal */}
-      {isFeeBreakdownOpen && (
-        <FeeBreakdownModal onClose={() => setIsFeeBreakdownOpen(false)} />
       )}
 
       {/* Price Filter Modal */}

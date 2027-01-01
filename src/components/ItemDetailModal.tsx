@@ -4,8 +4,6 @@ import {
   MapPin,
   Clock,
   MessageSquare,
-  ArrowRight,
-  CheckCircle2,
 } from 'lucide-react';
 import { MarketplaceItem } from '../types';
 import { CAMPUSES } from '../data/campuses';
@@ -14,14 +12,16 @@ import { useAuth } from '../context/AuthContext';
 interface ItemDetailModalProps {
   item: MarketplaceItem | null;
   onClose: () => void;
-  onPayMomo: (item: MarketplaceItem) => void;
+  onChat: (item: MarketplaceItem) => void;
+  onRequireAuth: () => void;
   onViewSeller: (sellerId: string) => void;
 }
 
 export const ItemDetailModal: React.FC<ItemDetailModalProps> = ({
   item,
   onClose,
-  onPayMomo,
+  onChat,
+  onRequireAuth,
   onViewSeller,
 }) => {
   const { currentUser } = useAuth();
@@ -209,39 +209,26 @@ export const ItemDetailModal: React.FC<ItemDetailModalProps> = ({
         <div className="px-6 py-4 bg-slate-850 border-t border-slate-800 flex items-center justify-between gap-3">
           <button
             type="button"
-            disabled
-            title="Buyer-seller messaging is not connected yet"
-            className="flex-1 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs flex items-center justify-center gap-2 disabled:cursor-not-allowed"
+            onClick={() => {
+              if (!currentUser) {
+                onClose();
+                onRequireAuth();
+                return;
+              }
+              onChat(item);
+            }}
+            disabled={isMyListing || item.status !== 'available'}
+            className="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-400"
           >
-            <MessageSquare className="w-4 h-4 text-amber-400" />
-            <span>Messaging unavailable</span>
+            <MessageSquare className="w-4 h-4" />
+            <span>{isMyListing ? 'Your listing' : item.status === 'available' ? 'Chat with seller' : 'Sold out'}</span>
           </button>
 
-          {item.status === 'available' ? (
-            <button
-              onClick={() => {
-                onClose();
-                onPayMomo(item);
-              }}
-              disabled={isMyListing}
-              className={`flex-1 py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2 shadow-xl shadow-amber-400/20 transition active:scale-98 cursor-pointer ${
-                isMyListing
-                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-                  : 'bg-[#FFCC00] hover:bg-[#ffdb33] text-[#002B49]'
-              }`}
-            >
-              <span>Payment setup pending</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-            </button>
-          ) : item.status === 'completed' ? (
+          {item.status === 'completed' ? (
             <div className="px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs text-center">
               Sold out
             </div>
-          ) : (
-            <div className="px-4 py-3 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 font-bold text-xs text-center">
-              Reserved
-            </div>
-          )}
+          ) : <span className="flex-1 text-center text-[10px] text-slate-400">Arrange payment directly with the seller.</span>}
         </div>
       </div>
     </div>

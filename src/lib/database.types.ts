@@ -33,21 +33,44 @@ export interface Database {
         };
         Relationships: [];
       };
-      seller_payout_methods: {
+      marketplace_conversations: {
         Row: {
-          user_id: string;
-          momo_number: string;
+          id: string;
+          listing_id: string;
+          listing_title: string;
+          listing_price_rwf: number;
+          buyer_id: string;
+          seller_id: string;
           created_at: string;
-          updated_at: string;
         };
         Insert: {
-          user_id: string;
-          momo_number: string;
+          listing_id: string;
+          listing_title: string;
+          listing_price_rwf: number;
+          buyer_id: string;
+          seller_id: string;
+          id?: string;
+          created_at?: string;
         };
-        Update: {
-          momo_number?: string;
-          updated_at?: string;
+        Update: never;
+        Relationships: [];
+      };
+      marketplace_messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_id: string;
+          body: string;
+          created_at: string;
         };
+        Insert: {
+          conversation_id: string;
+          sender_id: string;
+          body: string;
+          id?: string;
+          created_at?: string;
+        };
+        Update: never;
         Relationships: [];
       };
       listings: {
@@ -119,7 +142,12 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      get_or_create_listing_conversation: {
+        Args: { p_listing_id: string };
+        Returns: string;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

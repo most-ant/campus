@@ -61,7 +61,6 @@ export interface User {
   campusId: CampusId;
   major: string;
   yearOfStudy: string;
-  momoNumber: string; // Rwanda MTN format: +250 78...
   isStudentVerified: boolean;
   reputation: {
     averageRating: number;
@@ -90,14 +89,6 @@ export interface Review {
   tags: string[];
 }
 
-export type EscrowStatus =
-  | 'available'
-  | 'in_escrow'
-  | 'meetup_scheduled'
-  | 'completed'
-  | 'disputed'
-  | 'refunded';
-
 export interface MarketplaceItem {
   id: string;
   title: string;
@@ -113,54 +104,13 @@ export interface MarketplaceItem {
   courseCode?: string;
   suggestedMeetup: string;
   createdAt: string;
-  status: EscrowStatus;
-  escrowDetails?: {
-    buyerId: string;
-    buyerName: string;
-    buyerMomoNumber: string;
-    momoTransactionId: string;
-    itemPrice: number;
-    platformFeeRwf: number; // 5%
-    sellerPayoutRwf: number; // 95%
-    handshakeCode: string; // 4-digit verification code
-    paidAt: string;
-    releasedAt?: string;
-  };
+  status: 'available' | 'completed';
 }
 
 export interface ChatMessage {
   id: string;
   conversationId: string;
   senderId: string;
-  senderName: string;
   text: string;
-  timestamp: string;
-  isSystem?: boolean;
-  systemActionType?: 'payment_held' | 'handshake_ready' | 'funds_released' | 'meetup_set';
-  offerPriceRwf?: number;
-}
-
-export interface Conversation {
-  id: string;
-  itemId: string;
-  itemTitle: string;
-  itemPriceRwf: number;
-  itemImage: string;
-  sellerId: string;
-  buyerId: string;
-  otherUser: User;
-  lastMessage: string;
-  lastMessageTime: string;
-  unreadCount: number;
-  meetupLocation?: string;
-  meetupTime?: string;
-}
-
-export interface MomoPaymentRequest {
-  itemId: string;
-  amountRwf: number;
-  platformFeeRwf: number;
-  sellerPayoutRwf: number;
-  buyerPhone: string;
-  method: 'ussd_push' | 'dial_code';
+  createdAt: string;
 }

@@ -6,9 +6,9 @@ import {
   Heart,
   LogOut,
   Moon,
+  MessageSquare,
   Plus,
   Search,
-  ShieldCheck,
   Sun,
   UserCircle,
   X,
@@ -21,9 +21,9 @@ import type { CampusId } from '../types';
 
 interface NavbarProps {
   onOpenCreateListing: () => void;
-  onOpenFeeBreakdown: () => void;
   onOpenProfile: () => void;
   onOpenSaved: () => void;
+  onOpenChats: () => void;
   isLightMode: boolean;
   onToggleTheme: () => void;
   onOpenAuth: () => void;
@@ -31,9 +31,9 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenCreateListing,
-  onOpenFeeBreakdown,
   onOpenProfile,
   onOpenSaved,
+  onOpenChats,
   isLightMode,
   onToggleTheme,
   onOpenAuth,
@@ -189,11 +189,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <>
                         <button
                           type="button"
+                          onClick={() => { onOpenChats(); closeMoreMenu(); }}
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-slate-200 hover:bg-slate-800"
+                        >
+                          <MessageSquare className="h-4 w-4 text-amber-400" />
+                          Your chats
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => { onOpenProfile(); closeMoreMenu(); }}
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-slate-200 hover:bg-slate-800"
                         >
                           <UserCircle className="h-4 w-4 text-amber-400" />
-                          Your profile and payout details
+                          Your profile
                         </button>
                         <button
                           type="button"
@@ -233,14 +241,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="px-3 py-2">
                       <PWAInstallButton variant="compact" />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => { onOpenFeeBreakdown(); closeMoreMenu(); }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-slate-300 hover:bg-slate-800"
-                    >
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                      Illustrative fee example
-                    </button>
                 </div>
               )}
             </div>
